@@ -33,11 +33,7 @@ class Words(commands.Cog):
 
 
     def ex_zufallswort(self, n_words: int) -> tuple[str, ...]:
-        rand_words: list[str] = []
-        if n_words > 10000:
-            n_words = 10000
-        for i in range(n_words):
-            rand_words[i] = choice(self.words)
+        rand_words: list[str] = [choice(self.words) for _ in range(min(n_words, 10000))]
         
         messages: list[str] = []
         current = ''
@@ -80,7 +76,7 @@ class Words(commands.Cog):
         if current:
             messages.append(current)
         
-        messages.append(f'{len(matches)} Wörter mit "{substr}" gefunden.')
+        messages.append(f'{len(matches)} Wörter mit \"{substr}\" gefunden.')
 
         return tuple(messages)
 
@@ -91,8 +87,16 @@ class Words(commands.Cog):
             await ctx.send(msg)
     
     @commands.command(name='zufallswort', description='(1 Argument) Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.')
-    async def zufallswort(self, ctx: commands.Context[commands.Bot], n_words: int) -> None:
-        for msg in self.ex_zufallswort(n_words):
+    async def zufallswort(self, ctx: commands.Context[commands.Bot], n_words: str) -> None:
+        n_words_i: int
+
+        try:
+            n_words_i = int(n_words)
+        except (TypeError, ValueError):
+            await ctx.send('Grrrrrr')
+            return
+
+        for msg in self.ex_zufallswort(n_words_i):
             await ctx.send(msg)
 
     @discord.app_commands.command(
@@ -111,7 +115,15 @@ class Words(commands.Cog):
         description='Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.'
     )
     async def boingzufallswort(self, interaction: discord.Interaction, n_words: int)-> None:
-        messages = self.ex_zufallswort(n_words)
+        n_words_i: int
+
+        try:
+            n_words_i = int(n_words)
+        except (TypeError, ValueError):
+            await interaction.response.send_message('Grrrrrr')
+            return
+
+        messages = self.ex_zufallswort(n_words_i)
 
         await interaction.response.send_message(messages[0])
         for msg in messages[1:]:
