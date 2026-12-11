@@ -99,6 +99,11 @@ class Words(commands.Cog):
         for msg in self.ex_zufallswort(n_words_i):
             await ctx.send(msg)
 
+    @commands.command(name='zufallswort', description='(No Argument) Findet ein zufälliges Wort.')
+    async def zufallswort(self, ctx: commands.Context[commands.Bot]) -> None:
+        for msg in self.ex_zufallswort(1):
+            await ctx.send(msg)
+
     @discord.app_commands.command(
         name='boing-wort-mit',
         description='Findet Wörter, die den angegebenen Substring enthalten.'
@@ -115,15 +120,18 @@ class Words(commands.Cog):
         description='Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.'
     )
     async def boingzufallswort(self, interaction: discord.Interaction, n_words: int)-> None:
-        n_words_i: int
+        messages = self.ex_zufallswort(n_words)
 
-        try:
-            n_words_i = int(n_words)
-        except (TypeError, ValueError):
-            await interaction.response.send_message('Grrrrrr')
-            return
+        await interaction.response.send_message(messages[0])
+        for msg in messages[1:]:
+            await interaction.followup.send(msg)
 
-        messages = self.ex_zufallswort(n_words_i)
+    @discord.app_commands.command(
+        name='boing-zufallswort',
+        description='Findet ein zufälliges Wort.'
+    )
+    async def boingzufallswort(self, interaction: discord.Interaction)-> None:
+        messages = self.ex_zufallswort(1)
 
         await interaction.response.send_message(messages[0])
         for msg in messages[1:]:
