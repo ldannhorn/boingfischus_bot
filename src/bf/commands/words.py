@@ -33,6 +33,14 @@ class Words(commands.Cog):
 
 
     def ex_zufallswort(self, n_words: int) -> tuple[str, ...]:
+        n_words_i: int
+
+        try:
+            n_words_i = int(n_words)
+        except (TypeError, ValueError):
+            return ('Grrrrrr',)
+        if n_words < 1:
+            return ('grrrrrr òwó',)
         rand_words: list[str] = [choice(self.words) for _ in range(min(n_words, 10000))]
         
         messages: list[str] = []
@@ -88,15 +96,7 @@ class Words(commands.Cog):
     
     @commands.command(name='zufallswörter', description='(1 Argument) Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.')
     async def zufallswörter(self, ctx: commands.Context[commands.Bot], n_words: str) -> None:
-        n_words_i: int
-
-        try:
-            n_words_i = int(n_words)
-        except (TypeError, ValueError):
-            await ctx.send('Grrrrrr')
-            return
-
-        for msg in self.ex_zufallswort(n_words_i):
+        for msg in self.ex_zufallswort(n_words):
             await ctx.send(msg)
 
     @commands.command(name='zufallswort', description='Findet ein zufälliges Wort.')
