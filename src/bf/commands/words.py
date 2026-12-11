@@ -32,16 +32,16 @@ class Words(commands.Cog):
         })
 
 
-    def ex_zufallswort(self, n_words: int) -> tuple[str, ...]:
+    def ex_zufallswort(self, n_words: str) -> tuple[str, ...]:
         n_words_i: int
 
         try:
             n_words_i = int(n_words)
         except (TypeError, ValueError):
             return ('Grrrrrr',)
-        if n_words < 1:
+        if n_words_i < 1:
             return ('grrrrrr òwó',)
-        rand_words: list[str] = [choice(self.words) for _ in range(min(n_words, 10000))]
+        rand_words: list[str] = [choice(self.words) for _ in range(min(n_words_i, 10000))]
         
         messages: list[str] = []
         current = ''
