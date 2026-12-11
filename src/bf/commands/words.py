@@ -1,7 +1,9 @@
+from discord import message
 import discord
 from discord.ext import commands
 from pathlib import Path
 from typing import Mapping
+from random import choice
 
 class Words(commands.Cog):
     bot: commands.Bot
@@ -30,7 +32,32 @@ class Words(commands.Cog):
             'ü': 'ue'
         })
 
-    
+
+    def ex_zufallswort(self, n_words: int) -> tuple[str, ...]:
+        rand_words: list[str] = []
+        if n_words > 10000:
+            n_words = 10000
+        for i in range(n_words):
+            rand_words[i] = choice(self.words)
+        
+        messages: list[str] = []
+        current = ''
+
+        for word in rand_words:
+            entry = word if not current else f', {word}'
+
+            if len(current) + len(entry) > 2000:
+                messages.append(current)
+                current = word
+            else:
+                current += entry
+
+        if current:
+            messages.append(current)
+
+        return tuple(messages)
+
+
     def ex_wortmit(self, substr: str) -> tuple[str, ...]:
         substr = substr.casefold().translate(self.trans_map)
 
@@ -64,6 +91,10 @@ class Words(commands.Cog):
         for msg in self.ex_wortmit(substr):
             await ctx.send(msg)
     
+    @commands.command(name='zufallswort', description='(1 Argument) Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.')
+    async def zufallswort(self, ctx: commands.Context[commands.Bot], n_words: int) -> None:
+        for msg in self.ex_zufallswort(n_words):
+            await ctx.send(msg)
 
     @discord.app_commands.command(
         name='boing-wort-mit',
@@ -76,6 +107,16 @@ class Words(commands.Cog):
         for msg in messages[1:]:
             await interaction.followup.send(msg)
 
+    @discord.app_commands.command(
+        name='boing-zufallswort',
+        description='Findet eine vom Nutzer bestimmte Anzahl an zufälligen Wörtern.'
+    )
+    async def boingzufallswort(self, interaction: discord.Interaction, n_words: int)-> None:
+        messages = self.ex_zufallswort(n_words)
+
+        await interaction.response.send_message(messages[0])
+        for msg in messages[1:]:
+            await interaction.followup.send(msg)
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Words(bot))
